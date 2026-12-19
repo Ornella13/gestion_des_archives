@@ -1,0 +1,130 @@
+<div class="bg-white border border-slate-200 rounded-lg p-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+    <div>
+      <h2 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px] text-[#0051d5]">bar_chart</span>
+        <span>Statistiques d'archivage</span>
+      </h2>
+      <p class="text-xs text-slate-500 mt-0.5">
+        Nombre de documents classés par mois et par année (selon la date du document).
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <form method="get" id="form-annee-histo" class="flex items-center gap-1.5 {% if stats_histogramme.vue_active == 'an' %}hidden{% endif %}">
+        <input type="hidden" name="vue_stats" value="mois">
+        <label for="select-annee-histo" class="text-[11px] font-semibold text-slate-600">Année :</label>
+        <select id="select-annee-histo" name="annee" onchange="this.form.submit()" class="border border-slate-300 rounded px-2.5 py-1 text-xs font-mono font-semibold text-[#001229] bg-white cursor-pointer">
+          {% for an in stats_histogramme.annees_disponibles %}
+            <option value="{{ an }}" {% if an == stats_histogramme.annee_selectionnee %}selected{% endif %}>{{ an }}</option>
+          {% endfor %}
+        </select>
+      </form>
+
+      <div class="inline-flex p-0.5 bg-slate-100 border border-slate-200 rounded text-xs">
+        <button type="button" id="btn-histo-mois" onclick="basculerVueHistogramme('mois')" class="px-3 py-1 rounded font-semibold inline-flex items-center gap-1 cursor-pointer {% if stats_histogramme.vue_active != 'an' %}bg-white text-[#001229] shadow-sm{% else %}text-slate-600 hover:text-[#001229]{% endif %}">
+          <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+          <span>Par mois</span>
+        </button>
+        <button type="button" id="btn-histo-an" onclick="basculerVueHistogramme('an')" class="px-3 py-1 rounded font-semibold inline-flex items-center gap-1 cursor-pointer {% if stats_histogramme.vue_active == 'an' %}bg-white text-[#001229] shadow-sm{% else %}text-slate-600 hover:text-[#001229]{% endif %}">
+          <span class="material-symbols-outlined text-[14px]">date_range</span>
+          <span>Par an</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="histo-vue-mois" class="pt-4 {% if stats_histogramme.vue_active == 'an' %}hidden{% endif %}">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-4">
+      <div class="text-slate-600">
+        Total en <span class="font-mono font-bold text-[#001229]">{{ stats_histogramme.annee_selectionnee }}</span> :
+        <span class="font-mono font-bold text-[#0051d5]">{{ stats_histogramme.total_annee }} document(s)</span>
+      </div>
+      <div class="text-slate-600">
+        Mois le plus actif :
+        <span class="font-semibold text-[#001229]">{{ stats_histogramme.mois_pic }}</span>
+      </div>
+    </div>
+
+    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+      <div class="grid grid-cols-12 gap-2 items-end h-44">
+        {% for b in stats_histogramme.barres_mois %}
+          <div class="h-full flex flex-col items-center justify-end gap-1 group" title="{{ b.nom_complet }} {{ stats_histogramme.annee_selectionnee }} : {{ b.total }} document(s)">
+            <span class="text-[11px] font-mono font-bold {% if b.total > 0 %}text-[#001229]{% else %}text-slate-400{% endif %}">
+              {{ b.total }}
+            </span>
+            <div class="w-full max-w-[34px] h-32 flex items-end justify-center">
+              {% if b.total > 0 %}
+                <div class="w-full bg-[#0051d5] group-hover:bg-[#001229] rounded-t transition-colors" style="height: {{ b.hauteur_pct }}%"></div>
+              {% else %}
+                <div class="w-full bg-slate-200 rounded-t h-[3px]"></div>
+              {% endif %}
+            </div>
+            <span class="text-[11px] font-semibold text-slate-600 pt-1">{{ b.libelle }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div id="histo-vue-an" class="pt-4 {% if stats_histogramme.vue_active != 'an' %}hidden{% endif %}">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-4">
+      <div class="text-slate-600">
+        Total archivé :
+        <span class="font-mono font-bold text-[#0051d5]">{{ stats_histogramme.total_global }} document(s)</span>
+      </div>
+      <div class="text-slate-600">
+        Année la plus active :
+        <span class="font-semibold text-[#001229]">{{ stats_histogramme.annee_pic }}</span>
+      </div>
+    </div>
+
+    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+      <div class="flex items-end justify-center gap-6 h-44 overflow-x-auto px-2">
+        {% for b in stats_histogramme.barres_ans %}
+          <div class="h-full min-w-[64px] flex flex-col items-center justify-end gap-1 group" title="Année {{ b.annee }} : {{ b.total }} document(s)">
+            <span class="text-[11px] font-mono font-bold {% if b.total > 0 %}text-[#001229]{% else %}text-slate-400{% endif %}">
+              {{ b.total }}
+            </span>
+            <div class="w-12 h-32 flex items-end justify-center">
+              {% if b.total > 0 %}
+                <div class="w-full bg-[#001229] group-hover:bg-[#0051d5] rounded-t transition-colors" style="height: {{ b.hauteur_pct }}%"></div>
+              {% else %}
+                <div class="w-full bg-slate-200 rounded-t h-[3px]"></div>
+              {% endif %}
+            </div>
+            <span class="text-xs font-mono font-bold text-[#001229] pt-1">{{ b.annee }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function basculerVueHistogramme(vue) {
+    var vueMois = document.getElementById('histo-vue-mois');
+    var vueAn = document.getElementById('histo-vue-an');
+    var formAnnee = document.getElementById('form-annee-histo');
+    var btnMois = document.getElementById('btn-histo-mois');
+    var btnAn = document.getElementById('btn-histo-an');
+    if (!vueMois || !vueAn) return;
+
+    var actif = 'px-3 py-1 rounded font-semibold inline-flex items-center gap-1 cursor-pointer bg-white text-[#001229] shadow-sm';
+    var inactif = 'px-3 py-1 rounded font-semibold inline-flex items-center gap-1 cursor-pointer text-slate-600 hover:text-[#001229]';
+
+    if (vue === 'an') {
+      vueMois.classList.add('hidden');
+      vueAn.classList.remove('hidden');
+      if (formAnnee) formAnnee.classList.add('hidden');
+      btnMois.className = inactif;
+      btnAn.className = actif;
+    } else {
+      vueAn.classList.add('hidden');
+      vueMois.classList.remove('hidden');
+      if (formAnnee) formAnnee.classList.remove('hidden');
+      btnMois.className = actif;
+      btnAn.className = inactif;
+    }
+  }
+</script>

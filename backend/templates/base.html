@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-[#f8f9ff] text-[#0b1c30]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GARE FCE {% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <link href="{% static 'vendor/fonts/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/material-symbols/material-symbols.css' %}" rel="stylesheet">
+  <link href="{% static 'css/gare.css' %}" rel="stylesheet">
+  <script src="{% static 'vendor/tailwindcss.js' %}"></script>
+  <script src="{% static 'js/tailwind_config.js' %}"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full font-sans antialiased flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
+  {% include 'partials/sidebar.html' %}
+  {% include 'partials/topbar_et_toasts.html' %}
+
+  <main class="ml-64 mt-14 flex-1 p-6 overflow-y-auto min-h-[calc(100vh-56px)]">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'partials/modal_deconnexion.html' %}
+  {% include 'partials/modal_ajout_doc.html' %}
+  {% include 'partials/modal_modif_doc.html' %}
+  {% include 'partials/modal_suppr_doc.html' %}
+  {% include 'partials/modal_confirmations.html' %}
+
+  <script>
+    window.GARE_CONFIG = {
+      chronosParCategorie: {{ category_chronos_json|safe|default:"{}" }},
+      anneeEnCours: {{ current_year|default:2026 }},
+      listeDocumentsUrl: "{% url 'liste_documents' %}"
+    };
+  </script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

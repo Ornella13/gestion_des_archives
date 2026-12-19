@@ -1,0 +1,50 @@
+<div class="lg:col-span-8">
+  <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+      <span class="text-xs font-bold text-[#001229] inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px] text-[#0051d5]">description</span>
+        <span>Visualiseur de document</span>
+      </span>
+      {% if file_exists %}
+        <a href="{% url 'telechargement_original' document.pk %}" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">download</span>
+          <span>Télécharger</span>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="bg-slate-100 p-4 min-h-[600px] flex flex-col items-center justify-center">
+      {% if file_exists %}
+        {% if document.est_pdf %}
+          {% include 'partials/fiche_lecteur_pdf.html' %}
+        {% else %}
+          <div class="w-full bg-white rounded border border-slate-300 overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-2 flex items-center justify-between text-xs">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">image</span>
+                <span>Image numérisée</span>
+              </span>
+              <a href="{% url 'apercu_fichier' document.pk %}" target="_blank" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">fullscreen</span>
+                <span>Ouvrir plein écran</span>
+              </a>
+            </div>
+            <div class="p-4 bg-slate-100 flex justify-center overflow-auto max-h-[80vh]">
+              <img src="{% url 'apercu_fichier' document.pk %}" alt="Scan {{ document.numero }}" class="max-h-[700px] max-w-full rounded border border-slate-300 bg-white object-contain" />
+            </div>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="max-w-md bg-white rounded-lg border border-slate-200 p-6 text-center space-y-3">
+          <span class="material-symbols-outlined text-[32px] text-slate-400">description</span>
+          <h3 class="text-sm font-bold text-[#001229]">Aucun fichier rattaché</h3>
+          <p class="text-xs text-slate-600">Rattachez un fichier PDF ou image pour afficher le document ici.</p>
+          <button type="button" onclick="ouvrirModalModif('{{ document.pk }}', '{{ document.numero|escapejs }}', '{{ document.titre|escapejs }}', '{{ document.categorie|escapejs }}', '{{ document.date_doc|date:'Y-m-d'|default:'' }}', '{{ document.emetteur|escapejs }}', '{{ document.destinataire|default:''|escapejs }}')" class="px-4 py-2 bg-[#0051d5] hover:bg-blue-700 text-white rounded text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">upload_file</span>
+            <span>Rattacher un fichier</span>
+          </button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

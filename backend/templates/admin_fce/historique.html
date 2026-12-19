@@ -1,0 +1,113 @@
+{% extends 'admin_fce/base_admin.html' %}
+
+{% block title %}GARE FCE — Historique des opérations{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-10">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5">
+    <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+      <span class="material-symbols-outlined text-[22px] text-white">history</span>
+      <span>Historique des opérations</span>
+    </h1>
+    <p class="text-xs text-blue-100 mt-1">Suivi chronologique des actions et vérification des documents.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-slate-200 p-4 rounded-lg">
+      <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <span>Opérations tracées</span>
+        <span class="material-symbols-outlined text-[18px] text-slate-500">history</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-1">{{ total_events|default:0 }}</div>
+    </div>
+    <div class="bg-white border border-slate-200 p-4 rounded-lg">
+      <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <span>Documents protégés</span>
+        <span class="material-symbols-outlined text-[18px] text-emerald-600">verified</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-1">{{ docs_avec_sha256|default:0 }} / {{ total_docs|default:0 }}</div>
+    </div>
+    <div class="bg-white border border-slate-200 p-4 rounded-lg">
+      <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <span>Validations</span>
+        <span class="material-symbols-outlined text-[18px] text-[#0051d5]">check_circle</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-1">{{ total_visas|default:0 }}</div>
+    </div>
+    <div class="bg-white border border-slate-200 p-4 rounded-lg">
+      <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <span>Dernier contrôle</span>
+        <span class="material-symbols-outlined text-[18px] text-slate-500">schedule</span>
+      </div>
+      <div class="text-sm font-bold text-[#001229] font-mono mt-2">{{ dernier_controle_integrite|default:"Aucun document" }}</div>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 p-5 rounded-lg space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px] text-[#0051d5]">verified</span>
+          <span>Vérification globale des archives</span>
+        </h2>
+        <p class="text-xs text-slate-600 mt-0.5">
+          Contrôlez en un clic que tous les fichiers scannés sont présents et conformes à leur version d'origine.
+        </p>
+      </div>
+      <form method="post" action="{% url 'admin_historique_operations' %}" class="shrink-0">
+        {% csrf_token %}
+        <input type="hidden" name="verifier_tout" value="1">
+        <button type="submit" class="px-4 py-2 bg-[#0051d5] hover:bg-blue-700 text-white rounded text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">verified</span>
+          <span>Vérifier toutes les archives</span>
+        </button>
+      </form>
+    </div>
+
+    {% if resultat_verification %}
+      {% if not resultat_verification.anomalies %}
+        <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900 flex items-start gap-2">
+          <span class="material-symbols-outlined text-[18px] text-emerald-700 shrink-0">check_circle</span>
+          <div>
+            <div class="font-bold">
+              Tout est conforme : {{ resultat_verification.nb_intacts }} / {{ resultat_verification.nb_controles }} fichier(s) intact(s).
+            </div>
+            <div class="text-[11px] text-emerald-800 mt-0.5">
+              Contrôle effectué le {{ resultat_verification.date_heure }}.
+              {% if resultat_verification.nb_sans_fichier %}
+                ({{ resultat_verification.nb_sans_fichier }} fiche(s) sans fichier joint.)
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-900 space-y-2">
+          <div class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-[18px] text-red-600 shrink-0">warning</span>
+            <div>
+              <div class="font-bold">
+                {{ resultat_verification.anomalies|length }} anomalie(s) détectée(s) sur {{ resultat_verification.nb_controles }} fichier(s) contrôlé(s)
+              </div>
+              <div class="text-[11px] text-red-800">
+                {{ resultat_verification.nb_intacts }} fichier(s) intact(s) · Contrôle du {{ resultat_verification.date_heure }}
+              </div>
+            </div>
+          </div>
+          <ul class="divide-y divide-red-200 bg-white border border-red-200 rounded">
+            {% for item in resultat_verification.anomalies %}
+              <li class="px-3 py-2 flex items-center justify-between gap-2">
+                <a href="{% url 'detail_document' item.pk %}" class="font-semibold text-[#0051d5] hover:underline">
+                  <span class="font-mono">{{ item.numero }}</span> — {{ item.titre }}
+                </a>
+                <span class="text-[11px] font-semibold text-red-700 shrink-0">{{ item.motif }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% include 'admin_fce/historique_table.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'admin_fce/base_admin.html' %}
+
+{% block title %}GARE FCE — Comptes validés{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-8">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5">
+    <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+      <span class="material-symbols-outlined text-[22px] text-white">group</span>
+      <span>Comptes validés</span>
+    </h1>
+    <p class="text-xs text-blue-100 mt-1">Activez, désactivez ou supprimez les comptes utilisateurs.</p>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="flex items-center gap-1 flex-wrap text-xs">
+      <a href="?statut=actifs{% if recherche %}&q={{ recherche|urlencode }}{% endif %}" class="px-3 py-1.5 rounded font-semibold inline-flex items-center gap-1 {% if filtre_statut == 'actifs' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700{% endif %}">
+        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+        <span>Actifs ({{ nb_actifs|default:0 }})</span>
+      </a>
+      <a href="?statut=desactives{% if recherche %}&q={{ recherche|urlencode }}{% endif %}" class="px-3 py-1.5 rounded font-semibold inline-flex items-center gap-1 {% if filtre_statut == 'desactives' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700{% endif %}">
+        <span class="material-symbols-outlined text-[14px]">block</span>
+        <span>Désactivés ({{ nb_desactives|default:0 }})</span>
+      </a>
+      <a href="?statut=tous{% if recherche %}&q={{ recherche|urlencode }}{% endif %}" class="px-3 py-1.5 rounded font-semibold inline-flex items-center gap-1 {% if filtre_statut == 'tous' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700{% endif %}">
+        <span class="material-symbols-outlined text-[14px]">group</span>
+        <span>Tous ({{ nb_tous|default:0 }})</span>
+      </a>
+    </div>
+
+    <form method="get" class="flex items-center gap-2 w-full md:w-72">
+      <input type="hidden" name="statut" value="{{ filtre_statut }}">
+      <input type="text" name="q" value="{{ recherche }}" placeholder="Rechercher nom ou email..." class="flex-1 border border-slate-300 rounded px-3 py-1.5 text-xs">
+      <button type="submit" class="px-3 py-1.5 bg-[#001229] text-white rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+        <span class="material-symbols-outlined text-[15px]">search</span>
+        <span>Filtrer</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <table class="w-full text-left text-xs border-collapse">
+      <thead class="bg-slate-100 text-[#001229] font-semibold border-b border-slate-200">
+        <tr>
+          <th class="py-2.5 px-4">Utilisateur</th>
+          <th class="py-2.5 px-4">Rôle</th>
+          <th class="py-2.5 px-4">Date</th>
+          <th class="py-2.5 px-4 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        {% for u in utilisateurs %}
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-[#001229] inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-slate-400">person</span>
+                <span>{{ u.nom_complet }}</span>
+              </div>
+              <div class="text-slate-500 pl-5">{{ u.email }}</div>
+            </td>
+            <td class="py-3 px-4">{{ u.role_libelle }}</td>
+            <td class="py-3 px-4 font-mono text-slate-600">{{ u.date_inscription|date:"d/m/Y H:i" }}</td>
+            <td class="py-3 px-4 text-right">
+              {% if u.est_admin %}
+                <span class="text-slate-400 inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+                  <span>Administrateur</span>
+                </span>
+              {% else %}
+                <div class="inline-flex items-center gap-1.5">
+                  {% if not u.est_actif %}
+                    <button type="button" onclick="ouvrirConfirmationUtilisateur('activer', {{ u.id }}, '{{ u.nom_complet|escapejs }}', '{{ u.email|escapejs }}', '{% url 'admin_gestion_utilisateurs' %}?statut={{ filtre_statut }}')" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                      <span>Activer</span>
+                    </button>
+                  {% else %}
+                    <button type="button" onclick="ouvrirConfirmationUtilisateur('desactiver', {{ u.id }}, '{{ u.nom_complet|escapejs }}', '{{ u.email|escapejs }}', '{% url 'admin_gestion_utilisateurs' %}?statut={{ filtre_statut }}')" class="px-2.5 py-1 bg-white border border-amber-400 text-amber-700 hover:bg-amber-50 rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[14px]">block</span>
+                      <span>Désactiver</span>
+                    </button>
+                  {% endif %}
+                  <button type="button" onclick="ouvrirConfirmationUtilisateur('supprimer', {{ u.id }}, '{{ u.nom_complet|escapejs }}', '{{ u.email|escapejs }}', '{% url 'admin_gestion_utilisateurs' %}?statut={{ filtre_statut }}')" class="px-2.5 py-1 bg-white border border-red-300 text-red-600 hover:bg-red-50 rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-[14px]">delete</span>
+                    <span>Supprimer</span>
+                  </button>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="py-10 text-center text-slate-500">Aucun compte trouvé.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'admin_fce/modal_confirmation_utilisateur.html' %}
+{% endblock %}

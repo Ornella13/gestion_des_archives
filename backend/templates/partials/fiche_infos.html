@@ -1,0 +1,72 @@
+<div class="lg:col-span-4 flex flex-col gap-4">
+  <div class="bg-white border border-slate-200 p-5 rounded-lg space-y-4">
+    <h2 class="text-xs font-bold uppercase text-[#001229] border-b border-slate-200 pb-2 flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-[16px] text-[#0051d5]">info</span>
+      <span>Informations du document</span>
+    </h2>
+
+    <div class="space-y-2.5 text-xs">
+      <div class="pb-2 border-b border-slate-100">
+        <div class="text-slate-500">Objet / Titre :</div>
+        <div class="font-semibold text-[#001229] mt-0.5">{{ document.titre }}</div>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Catégorie :</span>
+        <span class="font-semibold text-[#001229]">{{ document.get_categorie_display }}</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Numéro chrono :</span>
+        <span class="font-mono font-bold text-[#0051d5]">{{ document.numero }}</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Date :</span>
+        <span class="font-semibold text-[#001229]">{{ document.date_doc|date:"d/m/Y" }}</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Service émetteur :</span>
+        <span class="font-medium text-[#001229]">{{ document.emetteur }}</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Destinataire :</span>
+        <span class="font-medium text-[#001229]">{{ document.destinataire|default:"—" }}</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">Fichier scanné :</span>
+        {% if file_exists %}
+          <span class="font-semibold text-emerald-700">Présent ({{ file_size_formatted }})</span>
+        {% else %}
+          <span class="font-semibold text-amber-700">Non rattaché</span>
+        {% endif %}
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-slate-500">Authenticité :</span>
+        {% if etat_integrite == 'valide' %}
+          <span class="font-semibold text-emerald-700 inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">verified</span>
+            <span>Fichier original intact</span>
+          </span>
+        {% elif etat_integrite == 'modifie' %}
+          <span class="font-semibold text-red-600 inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">warning</span>
+            <span>Alerte : fichier modifié</span>
+          </span>
+        {% elif etat_integrite == 'absent' %}
+          <span class="text-slate-500">Aucun fichier</span>
+        {% else %}
+          <span class="text-amber-700">Non vérifiée</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex items-center gap-2">
+      <button type="button" onclick="ouvrirModalModif('{{ document.pk }}', '{{ document.numero|escapejs }}', '{{ document.titre|escapejs }}', '{{ document.categorie|escapejs }}', '{{ document.date_doc|date:'Y-m-d'|default:'' }}', '{{ document.emetteur|escapejs }}', '{{ document.destinataire|default:''|escapejs }}')" class="flex-1 py-2 bg-[#0051d5] hover:bg-blue-700 text-white rounded text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer">
+        <span class="material-symbols-outlined text-[15px]">edit</span>
+        <span>Modifier</span>
+      </button>
+      <button type="button" onclick="ouvrirModalSuppr('{{ document.pk }}', '{{ document.numero|escapejs }}', '{{ document.titre|escapejs }}', '{{ document.get_categorie_display|escapejs }}')" class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer">
+        <span class="material-symbols-outlined text-[15px]">delete</span>
+        <span>Supprimer</span>
+      </button>
+    </div>
+  </div>
+</div>

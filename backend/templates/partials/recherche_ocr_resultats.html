@@ -1,0 +1,95 @@
+<div id="ocr-results-zone" class="flex flex-col gap-4">
+  <div class="flex items-center justify-between px-1">
+    <div class="flex items-center gap-2 text-xs text-[#001229]">
+      <span class="font-bold text-[14px]">{{ total_count }} document{{ total_count|pluralize }} trouvé{{ total_count|pluralize }}</span>
+      {% if query %}
+        <span class="text-[#74777e]">pour <strong class="text-[#0051d5] font-semibold">« {{ query }} »</strong></span>
+      {% endif %}
+    </div>
+
+    {% if total_count > 0 %}
+      <span class="text-[11px] text-[#74777e]">Cliquez sur un document pour afficher sa fiche et son scan</span>
+    {% endif %}
+  </div>
+
+  {% if results %}
+    <div class="flex flex-col gap-3">
+      {% for item in results %}
+        <div class="bg-white border border-[#c4c6ce] hover:border-[#0051d5] p-5 rounded-xl shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+          <div class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono font-bold text-[11px] bg-[#e5eeff] text-[#0051d5] px-2 py-0.5 rounded">Série {{ item.doc.categorie }}</span>
+              <span class="font-mono font-bold text-[11px] text-[#001229] bg-slate-100 px-2 py-0.5 rounded">{{ item.doc.numero }}</span>
+              <span class="text-[11px] text-[#74777e] ml-auto inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[13px]">calendar_today</span>
+                <span>Date : {{ item.doc.date_doc|date:"d/m/Y" }}</span>
+              </span>
+            </div>
+
+            <a href="{% url 'detail_document' item.doc.pk %}" class="text-[15px] font-bold text-[#001229] hover:text-[#0051d5] leading-snug">{{ item.doc.titre }}</a>
+
+            <div class="flex items-center gap-3 text-xs text-[#74777e] flex-wrap">
+              {% if item.doc.emetteur %}
+                <span>Service : <strong class="text-[#001229] font-medium">{{ item.doc.emetteur }}</strong></span>
+              {% endif %}
+              {% if item.doc.destinataire %}
+                <span>•</span>
+                <span>Destinataire : <strong class="text-[#001229] font-medium">{{ item.doc.destinataire }}</strong></span>
+              {% endif %}
+              {% if item.doc.nom_fichier %}
+                <span>•</span>
+                <span class="text-[#555a64] flex items-center gap-1 font-mono text-[11px]">
+                  {% if item.doc.type_fichier|default:"PDF" == "PDF" %}
+                    <span class="material-symbols-outlined text-[14px] text-red-600">picture_as_pdf</span>
+                  {% else %}
+                    <span class="material-symbols-outlined text-[14px] text-emerald-600">image</span>
+                  {% endif %}
+                  <span>{{ item.doc.nom_fichier }}</span>
+                </span>
+              {% endif %}
+            </div>
+
+            {% if item.snippet %}
+              <div class="mt-1 p-3 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-950 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-amber-700 text-[18px] shrink-0 mt-0.5">travel_explore</span>
+                <div class="flex-1 text-xs">
+                  <div class="font-semibold text-amber-900 text-[11px] mb-0.5 flex items-center gap-1.5">
+                    <span>Trouvé dans le texte du document scanné :</span>
+                  </div>
+                  <div class="font-sans text-xs text-slate-900 leading-relaxed bg-white/70 p-2 rounded border border-amber-200/60">
+                    {{ item.snippet|safe }}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="flex items-center md:flex-col gap-2 shrink-0 pt-2 md:pt-0">
+            <a href="{% url 'detail_document' item.doc.pk %}" class="h-9 px-4 bg-[#0051d5] hover:bg-[#316bf3] text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">visibility</span>
+              <span>Consulter</span>
+            </a>
+
+            {% if item.doc.fichier %}
+              <a href="{% url 'telechargement_original' item.doc.pk %}" class="h-9 px-3 bg-white border border-[#c4c6ce] hover:bg-[#f8f9ff] text-[#001229] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+                <span class="material-symbols-outlined text-[16px] text-emerald-700">download</span>
+                <span>Télécharger</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-[#c4c6ce] rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
+      <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+        <span class="material-symbols-outlined text-[28px]">search_off</span>
+      </div>
+      <h3 class="text-[15px] font-bold text-[#001229]">Aucun document ne correspond à votre recherche</h3>
+      <p class="text-xs text-[#74777e] max-w-md">Essayez avec un mot plus court ou sélectionnez « Toutes les séries » pour élargir votre recherche.</p>
+      <a href="{% url 'recherche_ocr' %}" data-ocr-reset-all="1" class="mt-1 px-4 py-2 bg-[#0051d5] text-white rounded-lg text-xs font-semibold hover:bg-[#316bf3] transition-colors">
+        Réinitialiser la recherche
+      </a>
+    </div>
+  {% endif %}
+</div>

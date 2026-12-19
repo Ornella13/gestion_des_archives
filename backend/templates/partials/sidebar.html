@@ -1,0 +1,65 @@
+{% load static %}
+<aside class="fixed top-0 left-0 h-screen w-64 z-40 bg-[#001229] flex flex-col justify-between py-4 px-3 text-white">
+  <div class="flex flex-col gap-3">
+    <a href="{% url 'tableau_de_bord' %}" class="flex items-center gap-3 px-2 py-1">
+      <div class="w-11 h-9 rounded bg-white flex items-center justify-center shrink-0 p-0.5">
+        <img src="{% url 'logo_fce' %}" alt="Logo FCE" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='{% static 'fce-logo.jpg' %}';">
+      </div>
+      <div>
+        <div class="text-base font-bold tracking-wide text-white">GARE</div>
+        <div class="text-[11px] text-slate-300">Archives FCE</div>
+      </div>
+    </a>
+
+    <button type="button" onclick="ouvrirModalAjout('01')" class="w-full flex items-center justify-center gap-1.5 bg-[#0051d5] hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+      <span class="material-symbols-outlined text-[17px]">add_circle</span>
+      <span>Ajouter un document</span>
+    </button>
+
+    <nav class="flex flex-col gap-1 mt-1 text-[13px]">
+      <a href="{% url 'tableau_de_bord' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'tableau_de_bord' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+        <span>Tableau de bord</span>
+      </a>
+
+      <a href="{% url 'liste_documents' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'liste_documents' or request.resolver_match.url_name == 'detail_document' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+        <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+        <span>Gestion des Archives</span>
+      </a>
+
+      <a href="{% url 'recherche_ocr' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'recherche_ocr' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+        <span class="material-symbols-outlined text-[18px]">search</span>
+        <span>Recherche de documents</span>
+      </a>
+
+      <a href="{% url 'journal_audit' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'journal_audit' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+        <span class="material-symbols-outlined text-[18px]">history</span>
+        <span>Historique des opérations</span>
+      </a>
+
+      {% if request.user.is_superuser %}
+        <a href="{% url 'admin_tableau_de_bord' %}" class="flex items-center gap-2.5 px-3 py-2 mt-2 rounded-lg bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 hover:text-white font-semibold">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          <span>Retour à l'administration</span>
+        </a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <div class="flex flex-col gap-2 border-t border-slate-700 pt-3">
+    {% if request.user.is_authenticated %}
+      <div class="px-2 py-1.5 rounded bg-[#0f2744] text-xs">
+        <div class="font-semibold text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="text-slate-300 text-[11px] truncate">{{ request.user.email|default:"Secrétaire FCE" }}</div>
+      </div>
+      <button type="button" onclick="ouvrirModal('modal-deconnexion')" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-200 hover:text-white text-xs font-semibold cursor-pointer">
+        <span class="material-symbols-outlined text-[16px]">logout</span>
+        <span>Déconnexion</span>
+      </button>
+    {% else %}
+      <a href="{% url 'connexion' %}" class="flex items-center justify-center gap-2 px-3 py-2 bg-[#0051d5] text-white text-xs font-medium rounded-lg">
+        Se connecter
+      </a>
+    {% endif %}
+  </div>
+</aside>

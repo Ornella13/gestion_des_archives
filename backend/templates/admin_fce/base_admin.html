@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-[#f8f9ff] text-[#0b1c30]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GARE FCE — Administration{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <link href="{% static 'vendor/fonts/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/material-symbols/material-symbols.css' %}" rel="stylesheet">
+  <link href="{% static 'css/gare.css' %}" rel="stylesheet">
+  <script src="{% static 'vendor/tailwindcss.js' %}"></script>
+  <script src="{% static 'js/tailwind_config.js' %}"></script>
+</head>
+<body class="h-full font-sans antialiased flex flex-col bg-[#f8f9ff] text-[#0b1c30]">
+
+  <aside class="fixed top-0 left-0 h-screen w-64 z-40 bg-[#001229] flex flex-col justify-between py-4 px-3 text-white">
+    <div class="flex flex-col gap-4">
+      <a href="{% url 'admin_tableau_de_bord' %}" class="flex items-center gap-3 px-2 py-1">
+        <div class="w-11 h-9 rounded bg-white flex items-center justify-center shrink-0 p-0.5">
+          <img src="{% url 'logo_fce' %}" alt="Logo FCE" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='{% static 'fce-logo.jpg' %}';">
+        </div>
+        <div>
+          <div class="text-base font-bold text-white">GARE FCE</div>
+          <div class="text-[11px] text-slate-300">Administration</div>
+        </div>
+      </a>
+
+      <nav class="flex flex-col gap-1 text-[13px]">
+        <a href="{% url 'admin_tableau_de_bord' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_tableau_de_bord' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">dashboard</span>
+          <span>Tableau de bord</span>
+        </a>
+
+        <a href="{% url 'admin_demandes_inscription' %}" class="flex items-center justify-between px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_demandes_inscription' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span>Demandes d'inscription</span>
+          </span>
+          {% if nb_en_attente %}
+            <span class="font-mono text-xs font-bold text-amber-400">{{ nb_en_attente }}</span>
+          {% endif %}
+        </a>
+
+        <a href="{% url 'admin_gestion_utilisateurs' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_gestion_utilisateurs' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">group</span>
+          <span>Comptes validés</span>
+        </a>
+
+        <a href="{% url 'admin_historique_operations' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_historique_operations' %}bg-[#0f2744] text-white font-semibold{% else %}text-slate-300 hover:text-white hover:bg-[#0f2744]/60{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">history</span>
+          <span>Historique des opérations</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-slate-700 pt-3">
+      <div class="px-2 py-1.5 rounded bg-[#0f2744] text-xs">
+        <div class="font-semibold text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="text-slate-300 text-[11px] truncate">{{ request.user.email|default:"Administrateur" }}</div>
+      </div>
+      <button type="button" onclick="ouvrirModalDeconnexionAdmin()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 text-red-200 hover:text-white text-xs font-semibold cursor-pointer">
+        <span class="material-symbols-outlined text-[16px]">logout</span>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <header class="fixed top-0 right-0 left-64 h-14 z-30 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+    <a href="{% url 'admin_tableau_de_bord' %}" class="text-sm font-semibold text-[#001229]">GARE — Administration FCE</a>
+    <span class="text-xs text-slate-600 inline-flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-[16px]">person</span>
+      <span>{{ request.user.get_full_name|default:request.user.username }} · Administrateur</span>
+    </span>
+  </header>
+
+  <main class="ml-64 mt-14 flex-1 p-6 overflow-y-auto min-h-[calc(100vh-56px)]">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if messages %}
+    <div id="admin_toast_container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full">
+      {% for message in messages %}
+        <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-xs {% if message.tags == 'error' %}bg-red-600{% else %}bg-emerald-700{% endif %}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white cursor-pointer">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+    <script>
+      setTimeout(function() {
+        var c = document.getElementById('admin_toast_container');
+        if (c) c.remove();
+      }, 4500);
+    </script>
+  {% endif %}
+
+  <div id="modal_deconnexion_admin" onclick="if(event.target===this) fermerModalDeconnexionAdmin()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-lg border border-slate-200 max-w-sm w-full shadow-lg overflow-hidden" onclick="event.stopPropagation()">
+      <div class="p-5">
+        <h3 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px] text-red-600">logout</span>
+          <span>Déconnexion</span>
+        </h3>
+        <p class="text-xs text-slate-600 mt-1">Voulez-vous vraiment vous déconnecter ?</p>
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+        <button type="button" onclick="fermerModalDeconnexionAdmin()" class="px-4 py-1.5 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700 cursor-pointer">
+          Annuler
+        </button>
+        <a href="{% url 'deconnexion' %}" class="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">logout</span>
+          <span>Se déconnecter</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function ouvrirModalDeconnexionAdmin() {
+      document.getElementById('modal_deconnexion_admin').classList.remove('hidden');
+    }
+    function fermerModalDeconnexionAdmin() {
+      document.getElementById('modal_deconnexion_admin').classList.add('hidden');
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

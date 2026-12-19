@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GARE FCE — {{ document.numero }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-12">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <nav class="flex items-center gap-2 text-[11px] text-blue-100 mb-1">
+        <a href="{% url 'tableau_de_bord' %}" class="hover:text-white">Accueil</a>
+        <span>/</span>
+        <a href="{% url 'liste_documents' %}" class="hover:text-white">Gestion des Archives</a>
+        <span>/</span>
+        <span class="font-mono text-white font-semibold">{{ document.numero }}</span>
+      </nav>
+      <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[22px] text-white">description</span>
+        <span>{{ document.titre }}</span>
+      </h1>
+    </div>
+    <a href="{% url 'liste_documents' %}" class="px-4 py-2 bg-white hover:bg-blue-50 text-[#0051d5] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+      <span class="material-symbols-outlined text-[16px]">inventory_2</span>
+      <span>Retour au registre</span>
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    {% include 'partials/fiche_lecteur.html' %}
+    {% include 'partials/fiche_infos.html' %}
+  </div>
+</div>
+
+<script>
+  window.REDIRECTION_APRES_SUPPRESSION = "{% url 'liste_documents' %}";
+</script>
+{% if file_exists and document.est_pdf %}
+  <script src="{% static 'vendor/pdfjs/pdf.min.js' %}"></script>
+  <script>
+    window.FICHE_PDF_CONFIG = {
+      pdfUrl: "{% url 'apercu_fichier' document.pk %}",
+      workerSrc: "{% static 'vendor/pdfjs/pdf.worker.min.js' %}"
+    };
+  </script>
+  <script src="{% static 'js/fiche_pdf.js' %}"></script>
+{% endif %}
+{% endblock %}

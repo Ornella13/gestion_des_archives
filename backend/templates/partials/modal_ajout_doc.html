@@ -1,0 +1,86 @@
+<div id="modal-ajout" onclick="if(event.target===this) fermerModal('modal-ajout')" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-lg border border-slate-200 max-w-2xl w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+    <div class="bg-[#001229] text-white px-5 py-3.5 flex items-center justify-between">
+      <h3 class="text-sm font-bold inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">note_add</span>
+        <span>Ajouter un document</span>
+      </h3>
+      <button type="button" onclick="fermerModal('modal-ajout')" class="text-slate-300 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+    </div>
+
+    <form id="form-ajout-doc" method="post" action="{% url 'creation_document' %}" enctype="multipart/form-data" class="flex flex-col flex-1 overflow-hidden" onsubmit="validerAjoutDoc(event)" novalidate>
+      {% csrf_token %}
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">Fichier scanné (PDF ou Image) *</label>
+          <div id="ajout-dropzone" onclick="document.getElementById('ajout-fichier').click()" class="border-2 border-dashed border-slate-300 hover:border-[#0051d5] bg-slate-50 rounded-lg p-4 text-center cursor-pointer">
+            <span class="material-symbols-outlined text-[26px] text-[#0051d5] mb-1">upload_file</span>
+            <p class="font-semibold text-[#001229]">Cliquez pour choisir un fichier ou glissez-le ici</p>
+            <p class="text-[11px] text-slate-500 mt-1">Formats acceptés : PDF, PNG, JPG</p>
+            <input type="file" name="fichier" id="ajout-fichier" accept=".pdf,.PDF,image/png,image/jpeg,image/jpg,image/webp" class="hidden" onchange="afficherApercuFichier(this)">
+          </div>
+
+          <div id="ajout-fichier-info" class="hidden mt-2 p-2.5 bg-blue-50 border border-blue-200 rounded flex items-center justify-between gap-2">
+            <div>
+              <span id="ajout-fichier-nom" class="font-mono font-semibold text-[#001229]"></span>
+              <span id="ajout-fichier-taille" class="text-slate-600 ml-2"></span>
+            </div>
+            <button type="button" onclick="reinitialiserFichierAjout()" class="text-red-600 hover:underline font-semibold cursor-pointer">Retirer</button>
+          </div>
+          <img id="ajout-image-preview" src="" alt="Aperçu" class="hidden mt-2 max-h-36 rounded border border-slate-200 mx-auto">
+          <p id="err-ajout-fichier" class="hidden text-red-600 text-[11px] mt-1">Veuillez sélectionner un fichier.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ajout-categorie" class="block font-semibold text-slate-700 mb-1">Catégorie *</label>
+            <select id="ajout-categorie" name="categorie" onchange="actualiserChronoAjout()" class="w-full border border-slate-300 rounded px-3 py-2 text-xs bg-white">
+              <option value="01">01 — Décisions (FCE/DIR/DEC)</option>
+              <option value="02">02 — Notes de service (FCE/DIR/NS)</option>
+              <option value="03">03 — Chrono interne (FCE/DIR/INT)</option>
+              <option value="04">04 — Chrono externe (FCE/DIR/EXT)</option>
+              <option value="05">05 — Procès-verbaux (FCE/DIR/PV)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ajout-chrono" class="block font-semibold text-slate-700 mb-1">Numéro chrono (automatique)</label>
+            <input type="text" id="ajout-chrono" name="numero" readonly class="w-full border border-slate-300 rounded px-3 py-2 text-xs font-mono font-bold text-[#0051d5] bg-slate-100">
+          </div>
+        </div>
+
+        <div>
+          <label for="ajout-titre" class="block font-semibold text-slate-700 mb-1">Objet / Titre du document *</label>
+          <input type="text" id="ajout-titre" name="titre" placeholder="Objet du document" class="w-full border border-slate-300 rounded px-3 py-2 text-xs">
+          <p id="err-ajout-titre" class="hidden text-red-600 text-[11px] mt-1">L'objet est obligatoire.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="ajout-date" class="block font-semibold text-slate-700 mb-1">Date du document *</label>
+            <input type="date" id="ajout-date" name="date_doc" onchange="actualiserChronoAjout()" class="w-full border border-slate-300 rounded px-3 py-2 text-xs">
+            <p id="err-ajout-date" class="hidden text-red-600 text-[11px] mt-1">Date obligatoire.</p>
+          </div>
+          <div>
+            <label for="ajout-emetteur" class="block font-semibold text-slate-700 mb-1">Service émetteur</label>
+            <input type="text" id="ajout-emetteur" name="emetteur" value="Direction Générale FCE" class="w-full border border-slate-300 rounded px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label for="ajout-destinataire" class="block font-semibold text-slate-700 mb-1">Destinataire</label>
+            <input type="text" id="ajout-destinataire" name="destinataire" placeholder="Optionnel" class="w-full border border-slate-300 rounded px-3 py-2 text-xs">
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+        <button type="button" onclick="fermerModal('modal-ajout')" class="px-4 py-1.5 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Annuler
+        </button>
+        <button type="submit" id="btn-ajout-ok" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-[15px]">save</span>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

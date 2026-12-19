@@ -1,0 +1,19 @@
+<div id="modal-confirm" onclick="if(event.target===this) fermerConfirm(false)" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-lg border border-slate-200 max-w-sm w-full shadow-lg overflow-hidden" onclick="event.stopPropagation()">
+    <div class="p-5">
+      <h3 id="confirm-titre" class="text-sm font-bold text-[#001229]">Confirmation</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      <p id="confirm-detail" class="hidden text-xs font-semibold text-[#0051d5] mt-2 bg-slate-50 px-3 py-2 rounded border border-slate-200"></p>
+    </div>
+    <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+      <button type="button" onclick="fermerConfirm(false)" class="px-4 py-1.5 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+        Annuler
+      </button>
+      <button type="button" id="confirm-btn-ok" onclick="fermerConfirm(true)" class="px-4 py-1.5 bg-[#0051d5] hover:bg-blue-700 text-white rounded text-xs font-semibold cursor-pointer">
+        Confirmer
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>

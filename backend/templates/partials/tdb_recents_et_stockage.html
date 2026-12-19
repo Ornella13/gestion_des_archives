@@ -1,0 +1,71 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+  <div class="lg:col-span-8 bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+        <h3 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px] text-[#0051d5]">description</span>
+          <span>Documents récents</span>
+        </h3>
+        <a href="{% url 'liste_documents' %}" class="text-xs text-[#0051d5] hover:underline font-semibold">
+          Tout afficher ({{ total_docs|default:0 }}) &rarr;
+        </a>
+      </div>
+
+      {% if derniers_actes %}
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-slate-100 text-[#001229] border-b border-slate-200">
+            <tr>
+              <th class="py-2 px-2.5 font-semibold">Identifiant &amp; Date</th>
+              <th class="py-2 px-2.5 font-semibold">Catégorie</th>
+              <th class="py-2 px-2.5 font-semibold">Format</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {% for doc in derniers_actes %}
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-2.5">
+                  <a href="{% url 'detail_document' doc.id %}" class="font-mono font-bold text-[#0051d5] hover:underline">{{ doc.numero }}</a>
+                  <div class="text-[11px] text-slate-500">{{ doc.date_doc|date:"d/m/Y" }}</div>
+                </td>
+                <td class="py-2.5 px-2.5 text-slate-700">{{ doc.get_categorie_display }}</td>
+                <td class="py-2.5 px-2.5 font-mono text-slate-600">{{ doc.type_fichier }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="p-6 text-center text-slate-500 text-xs bg-slate-50 rounded border border-dashed border-slate-300">
+          Aucun document enregistré pour le moment.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="lg:col-span-4 bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+    <div>
+      <div class="pb-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px] text-[#0051d5]">storage</span>
+          <span>Stockage des fichiers</span>
+        </h3>
+        <span class="text-xs font-mono font-bold text-[#0051d5]">{{ volume_texte|default:"0 Ko" }}</span>
+      </div>
+
+      <div class="py-4">
+        <div class="w-full bg-slate-100 h-2 rounded overflow-hidden">
+          <div class="bg-[#0051d5] h-full" style="width: {{ taux_fichiers|default:0 }}%"></div>
+        </div>
+        <div class="mt-2 flex justify-between text-[11px] text-slate-600">
+          <span>{{ docs_avec_fichier|default:0 }} scan(s) présent(s)</span>
+          <span class="font-mono">{{ taux_fichiers|default:0 }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 text-center">
+      <a href="{% url 'journal_audit' %}" class="text-xs text-[#0051d5] hover:underline font-semibold">
+        Voir l'historique des opérations &rarr;
+      </a>
+    </div>
+  </div>
+</div>

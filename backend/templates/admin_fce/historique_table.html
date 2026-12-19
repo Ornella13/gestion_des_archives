@@ -1,0 +1,62 @@
+<div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+  <div class="flex items-center gap-1 flex-wrap text-xs">
+    <a href="?action=TOUS{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'TOUS' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Toutes</a>
+    <a href="?action=Création{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'Création' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Création</a>
+    <a href="?action=Modification{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'Modification' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Modification</a>
+    <a href="?action=Suppression{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'Suppression' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Suppression</a>
+    <a href="?action=Comptes{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'Comptes' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Comptes</a>
+    <a href="?action=Connexion{% if date_debut %}&date_debut={{ date_debut }}{% endif %}{% if date_fin %}&date_fin={{ date_fin }}{% endif %}" class="px-3 py-1.5 rounded font-semibold {% if filtre_action == 'Connexion' %}bg-[#001229] text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">Connexions</a>
+  </div>
+
+  <form method="get" class="flex items-center gap-2 flex-wrap text-xs">
+    <input type="hidden" name="action" value="{{ filtre_action }}">
+    <label for="admin-histo-date-debut" class="text-slate-600 font-semibold">Du :</label>
+    <input id="admin-histo-date-debut" type="date" name="date_debut" value="{{ date_debut }}" class="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white">
+    <label for="admin-histo-date-fin" class="text-slate-600 font-semibold">Au :</label>
+    <input id="admin-histo-date-fin" type="date" name="date_fin" value="{{ date_fin }}" class="border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white">
+    <button type="submit" class="px-3 py-1.5 bg-[#001229] hover:bg-[#0f2744] text-white rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+      <span class="material-symbols-outlined text-[15px]">search</span>
+      <span>Rechercher</span>
+    </button>
+    {% if date_debut or date_fin %}
+      <a href="?action={{ filtre_action|urlencode }}" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold inline-flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px]">close</span>
+        <span>Effacer</span>
+      </a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+  <table class="w-full text-left text-xs border-collapse">
+    <thead class="bg-slate-100 text-[#001229] font-semibold border-b border-slate-200">
+      <tr>
+        <th class="py-2.5 px-3 w-40">Date &amp; Heure</th>
+        <th class="py-2.5 px-3 w-36">Action</th>
+        <th class="py-2.5 px-3">Document &amp; Détails</th>
+        <th class="py-2.5 px-3 w-44">Utilisateur</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for event in audit_events %}
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">{{ event.time }}</td>
+          <td class="py-3 px-3 font-semibold text-[#001229]">{{ event.action }}</td>
+          <td class="py-3 px-3">
+            {% if event.doc_pk %}
+              <a href="{% url 'detail_document' event.doc_pk %}" class="font-mono font-bold text-[#0051d5] hover:underline">{{ event.chrono }}</a>
+            {% else %}
+              <span class="font-mono font-bold text-[#001229]">{{ event.chrono }}</span>
+            {% endif %}
+            <div class="text-[11px] text-slate-500">{{ event.details }}</div>
+          </td>
+          <td class="py-3 px-3 text-slate-700">{{ event.actor }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="4" class="py-10 text-center text-slate-500">Aucune opération enregistrée.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

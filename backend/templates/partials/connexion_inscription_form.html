@@ -1,0 +1,38 @@
+<form id="form_inscription" method="post" action="{% url 'inscription' %}" class="p-6 pt-4 space-y-3 text-xs {% if not mode_inscription %}hidden{% endif %}">
+  {% csrf_token %}
+
+  <div class="p-2.5 bg-blue-50 border border-blue-200 rounded text-[11px] text-slate-700">
+    Votre compte devra être validé par l'administrateur avant votre première connexion.
+  </div>
+
+  <div>
+    <label for="reg_nom" class="block font-semibold text-slate-700 mb-1">Nom complet</label>
+    <input id="reg_nom" type="text" name="nom" value="{{ valeurs_inscription.nom|default:'' }}" placeholder="Ex : Rabe Lalaina" class="w-full border border-slate-300 rounded px-3 py-2 text-sm" required>
+  </div>
+
+  <div>
+    <label for="reg_email" class="block font-semibold text-slate-700 mb-1">Adresse email</label>
+    <input id="reg_email" type="email" name="email" value="{{ valeurs_inscription.email|default:'' }}" placeholder="exemple@fce.mg" class="w-full border border-slate-300 rounded px-3 py-2 text-sm" required>
+  </div>
+
+  <div>
+    <label for="reg_service" class="block font-semibold text-slate-700 mb-1">Service</label>
+    <input id="reg_service" type="text" name="service" value="{{ valeurs_inscription.service|default:'Secrétariat FCE' }}" class="w-full border border-slate-300 rounded px-3 py-2 text-sm">
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div>
+      <label for="reg_mdp" class="block font-semibold text-slate-700 mb-1">Mot de passe</label>
+      <input id="reg_mdp" type="password" name="mot_de_passe" placeholder="6 caractères min." class="w-full border border-slate-300 rounded px-3 py-2 text-sm" required>
+    </div>
+    <div>
+      <label for="reg_mdp_confirm" class="block font-semibold text-slate-700 mb-1">Confirmer</label>
+      <input id="reg_mdp_confirm" type="password" name="confirmation_mot_de_passe" placeholder="Répéter" class="w-full border border-slate-300 rounded px-3 py-2 text-sm" required>
+    </div>
+  </div>
+
+  <button type="submit" class="w-full py-2.5 bg-[#0051d5] hover:bg-blue-700 text-white rounded font-semibold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer">
+    <span class="material-symbols-outlined text-[17px]">person_add</span>
+    <span>Envoyer la demande</span>
+  </button>
+</form>

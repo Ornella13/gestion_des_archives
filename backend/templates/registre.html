@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}GARE FCE — Gestion des Archives{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-12">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[22px] text-white">inventory_2</span>
+        <span>Gestion des Archives FCE</span>
+      </h1>
+      <p class="text-xs text-blue-100 mt-1">
+        Enregistrez et consultez les documents.
+      </p>
+    </div>
+
+    <button type="button" onclick="ouvrirModalAjout('{{ selected_category|default:'01' }}')" class="px-4 py-2 bg-white hover:bg-blue-50 text-[#0051d5] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+      <span class="material-symbols-outlined text-[17px]">add_circle</span>
+      <span>Ajouter un document</span>
+    </button>
+  </div>
+
+  {% if search_query %}
+    <div class="flex items-center justify-between px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs">
+      <span>Recherche active : <strong>« {{ search_query }} »</strong> ({{ total_count }} document(s))</span>
+      <a href="{% url 'liste_documents' %}{% if selected_category %}?cat={{ selected_category }}{% endif %}" class="text-[#0051d5] hover:underline font-semibold">
+        Effacer
+      </a>
+    </div>
+  {% endif %}
+
+  {% include 'partials/registre_categories.html' %}
+  {% include 'partials/registre_tableau.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+<div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+  <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+    <span class="font-semibold text-[#001229]">{{ documents|length }} document(s)</span>
+    <span>Documents originaux conservés</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[840px] text-left text-xs border-collapse">
+      <thead class="bg-slate-100 text-[#001229] font-semibold border-b border-slate-200">
+        <tr>
+          <th class="py-2.5 px-3">Identifiant</th>
+          <th class="py-2.5 px-3">Objet</th>
+          <th class="py-2.5 px-3">Catégorie</th>
+          <th class="py-2.5 px-3">Fichier</th>
+          <th class="py-2.5 px-3">Date</th>
+          <th class="py-2.5 px-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        {% for doc in documents %}
+          <tr id="doc-row-{{ doc.pk }}" data-pk="{{ doc.pk }}" data-numero-chrono="{{ doc.numero }}" data-titre="{{ doc.titre }}" data-categorie="{{ doc.categorie }}" data-date="{{ doc.date_doc|date:'Y-m-d'|default:'' }}" data-emetteur="{{ doc.emetteur }}" data-destinataire="{{ doc.destinataire|default:'' }}" class="hover:bg-slate-50">
+            <td class="py-3 px-3 whitespace-nowrap">
+              <a href="{% url 'detail_document' doc.pk %}" class="font-mono font-bold text-[#0051d5] hover:underline">{{ doc.numero }}</a>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'detail_document' doc.pk %}" class="font-semibold text-[#001229] hover:text-[#0051d5]">{{ doc.titre }}</a>
+              {% if search_query and doc.texte_scan %}
+                <p class="mt-1 text-[11px] text-amber-800 bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                  Extrait : « ...{{ doc.texte_scan|slice:":120" }}... »
+                </p>
+              {% endif %}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-700">{{ doc.get_categorie_display }}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              {% if doc.fichier %}
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">{{ doc.type_fichier }}</span>
+              {% else %}
+                <span class="text-slate-400 text-[11px]">Aucun fichier</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">{{ doc.date_doc|date:"d/m/Y" }}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <a href="{% url 'detail_document' doc.pk %}" class="p-1.5 rounded hover:bg-blue-50 text-[#0051d5]" title="Consulter">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </a>
+                {% if doc.fichier %}
+                  <a href="{% url 'telechargement_original' doc.pk %}" class="p-1.5 rounded hover:bg-emerald-50 text-emerald-700" title="Télécharger">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
+                  </a>
+                {% endif %}
+                <button type="button" onclick="ouvrirModalModif('{{ doc.pk }}', '{{ doc.numero|escapejs }}', '{{ doc.titre|escapejs }}', '{{ doc.categorie|escapejs }}', '{{ doc.date_doc|date:'Y-m-d'|default:'' }}', '{{ doc.emetteur|escapejs }}', '{{ doc.destinataire|default:''|escapejs }}')" class="p-1.5 rounded hover:bg-slate-100 text-slate-600 cursor-pointer" title="Modifier">
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                </button>
+                <button type="button" onclick="ouvrirModalSuppr('{{ doc.pk }}', '{{ doc.numero|escapejs }}', '{{ doc.titre|escapejs }}', '{{ doc.get_categorie_display|escapejs }}')" class="p-1.5 rounded hover:bg-red-50 text-red-600 cursor-pointer" title="Supprimer">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-500">
+              <p class="font-semibold text-[#001229]">Aucun document enregistré.</p>
+              <button type="button" onclick="ouvrirModalAjout('{{ selected_category|default:'01' }}')" class="mt-3 px-4 py-1.5 bg-emerald-700 text-white rounded text-xs font-semibold cursor-pointer">
+                Ajouter un document
+              </button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

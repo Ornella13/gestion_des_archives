@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}GARE FCE — Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-8">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span>Tableau de bord </span>
+      </h1>
+      <p class="text-xs text-blue-100 mt-1">
+        Classement, indexation textuelle et suivi des documents officiels de la compagnie FCE.
+      </p>
+    </div>
+    <button type="button" onclick="ouvrirModalAjout('01')" class="px-4 py-2 bg-white hover:bg-blue-50 text-[#0051d5] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+      <span class="material-symbols-outlined text-[17px]">add_circle</span>
+      <span>Ajouter un document</span>
+    </button>
+  </div>
+
+  {% include 'partials/tdb_indicateurs.html' %}
+
+  <div class="bg-white border border-slate-200 rounded-lg p-5">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-sm font-bold text-[#001229]">Plan de classement (5 séries)</h2>
+        <p class="text-xs text-slate-500">Cliquez sur une série pour consulter ses documents</p>
+      </div>
+      <a href="{% url 'liste_documents' %}" class="text-xs text-[#0051d5] hover:underline font-semibold">
+        Voir le registre &rarr;
+      </a>
+    </div>
+
+    <div id="dashboard-dossiers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {% for cat_id, count in cat_counts.items %}
+        <div class="p-3.5 bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-[#0051d5] rounded-lg flex flex-col justify-between">
+          <a href="{% url 'liste_documents' %}?cat={{ cat_id }}" class="block flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded bg-[#001229] text-white font-mono font-bold text-[11px]">{{ cat_id }}</span>
+              <span class="material-symbols-outlined text-[17px] text-slate-400">folder</span>
+            </div>
+            <div class="font-bold text-[13px] text-[#001229]">
+              {% if cat_id == '01' %}Décisions{% elif cat_id == '02' %}Notes de service{% elif cat_id == '03' %}Chrono interne{% elif cat_id == '04' %}Chrono externe{% else %}Procès-verbaux{% endif %}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">
+              {% if cat_id == '01' %}Décisions administratives de la Direction{% elif cat_id == '02' %}Notes internes, sécurité et exploitation{% elif cat_id == '03' %}Courriers et notes entre services FCE{% elif cat_id == '04' %}Correspondances avec les organismes externes{% else %}Comptes rendus, réceptions et constats{% endif %}
+            </div>
+          </a>
+          <div class="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">Documents :</span>
+            <span class="font-mono font-bold text-[#0051d5]">{{ count }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% include 'partials/tdb_histogramme.html' %}
+
+  {% include 'partials/tdb_recents_et_stockage.html' %}
+</div>
+{% endblock %}

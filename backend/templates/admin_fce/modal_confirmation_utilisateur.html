@@ -1,0 +1,111 @@
+<div id="modal_confirm_user_action" onclick="if(event.target===this) fermerConfirmationUtilisateur()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-lg border border-slate-200 max-w-md w-full shadow-lg overflow-hidden" onclick="event.stopPropagation()">
+    <form id="form_confirm_user_action" method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" id="confirm_user_next" name="next" value="">
+
+      <div class="p-5">
+        <h3 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span id="confirm_user_icon" class="material-symbols-outlined text-[18px] text-[#0051d5]">info</span>
+          <span id="confirm_user_title">Confirmer</span>
+        </h3>
+        <p id="confirm_user_message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+
+        <div id="confirm_user_motif_box" class="hidden mt-3">
+          <label for="confirm_user_motif" class="block text-xs font-semibold text-slate-700 mb-1">Motif du rejet (optionnel)</label>
+          <input id="confirm_user_motif" type="text" name="motif" placeholder="Ex : Compte non autorisé" class="w-full border border-slate-300 rounded px-3 py-1.5 text-xs">
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
+        <button type="button" onclick="fermerConfirmationUtilisateur()" class="px-4 py-1.5 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700 cursor-pointer">
+          Annuler
+        </button>
+        <button id="confirm_user_submit_btn" type="submit" class="px-4 py-1.5 bg-emerald-700 text-white rounded text-xs font-semibold cursor-pointer">
+          Confirmer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function ouvrirConfirmationUtilisateur(typeAction, userId, nomComplet, email, nextUrl) {
+    var form = document.getElementById('form_confirm_user_action');
+    var titleEl = document.getElementById('confirm_user_title');
+    var msgEl = document.getElementById('confirm_user_message');
+    var motifBox = document.getElementById('confirm_user_motif_box');
+    var btn = document.getElementById('confirm_user_submit_btn');
+
+    document.getElementById('confirm_user_next').value = nextUrl || '';
+    document.getElementById('confirm_user_motif').value = '';
+    motifBox.classList.add('hidden');
+
+    var actions = {
+      accepter: {
+        url: '/administration/utilisateurs/' + userId + '/accepter/',
+        titre: 'Accepter cette inscription',
+        msg: 'Voulez-vous accepter le compte de ' + nomComplet + ' (' + email + ') ?',
+        label: 'Accepter',
+        icon: 'check_circle',
+        iconCls: 'material-symbols-outlined text-[18px] text-emerald-700',
+        cls: 'px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold cursor-pointer'
+      },
+      activer: {
+        url: '/administration/utilisateurs/' + userId + '/activer/',
+        titre: 'Activer ce compte',
+        msg: 'Voulez-vous réactiver le compte de ' + nomComplet + ' (' + email + ') ?',
+        label: 'Activer',
+        icon: 'check_circle',
+        iconCls: 'material-symbols-outlined text-[18px] text-emerald-700',
+        cls: 'px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold cursor-pointer'
+      },
+      desactiver: {
+        url: '/administration/utilisateurs/' + userId + '/desactiver/',
+        titre: 'Désactiver ce compte',
+        msg: 'Voulez-vous désactiver le compte de ' + nomComplet + ' (' + email + ') ?',
+        label: 'Désactiver',
+        icon: 'block',
+        iconCls: 'material-symbols-outlined text-[18px] text-amber-600',
+        cls: 'px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold cursor-pointer'
+      },
+      supprimer: {
+        url: '/administration/utilisateurs/' + userId + '/supprimer/',
+        titre: 'Supprimer ce compte',
+        msg: 'Voulez-vous supprimer définitivement le compte de ' + nomComplet + ' (' + email + ') ?',
+        label: 'Supprimer',
+        icon: 'delete',
+        iconCls: 'material-symbols-outlined text-[18px] text-red-600',
+        cls: 'px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold cursor-pointer'
+      },
+      rejeter: {
+        url: '/administration/utilisateurs/' + userId + '/rejeter/',
+        titre: 'Rejeter cette demande',
+        msg: 'Voulez-vous rejeter la demande de ' + nomComplet + ' (' + email + ') ?',
+        label: 'Rejeter',
+        icon: 'close',
+        iconCls: 'material-symbols-outlined text-[18px] text-red-600',
+        cls: 'px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold cursor-pointer'
+      }
+    };
+
+    var cfg = actions[typeAction] || actions.rejeter;
+    var iconEl = document.getElementById('confirm_user_icon');
+    form.action = cfg.url;
+    titleEl.textContent = cfg.titre;
+    msgEl.textContent = cfg.msg;
+    btn.textContent = cfg.label;
+    btn.className = cfg.cls;
+    if (iconEl) {
+      iconEl.textContent = cfg.icon;
+      iconEl.className = cfg.iconCls;
+    }
+    if (typeAction === 'rejeter') motifBox.classList.remove('hidden');
+
+    document.getElementById('modal_confirm_user_action').classList.remove('hidden');
+  }
+
+  function fermerConfirmationUtilisateur() {
+    document.getElementById('modal_confirm_user_action').classList.add('hidden');
+  }
+</script>

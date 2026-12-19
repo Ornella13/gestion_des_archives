@@ -1,0 +1,124 @@
+{% extends 'admin_fce/base_admin.html' %}
+
+{% block title %}GARE FCE — Tableau de bord Administrateur{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex flex-col gap-5 pb-8">
+  <div class="bg-gradient-to-r from-[#001229] via-[#0a2347] to-[#0051d5] text-white rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-white inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span>Tableau de bord — Administration</span>
+      </h1>
+      <p class="text-xs text-blue-100 mt-1">Suivi des demandes de comptes et des dernières opérations.</p>
+    </div>
+    <a href="{% url 'admin_gestion_utilisateurs' %}" class="px-4 py-2 bg-white hover:bg-blue-50 text-[#0051d5] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+      <span class="material-symbols-outlined text-[16px]">group</span>
+      <span>Gérer les utilisateurs</span>
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Demandes en attente</span>
+        <span class="material-symbols-outlined text-[18px] text-amber-600">pending_actions</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-2">{{ nb_en_attente|default:0 }}</div>
+      <div class="text-xs text-slate-500 mt-1">Comptes à valider</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Utilisateurs actifs</span>
+        <span class="material-symbols-outlined text-[18px] text-emerald-600">group</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-2">{{ nb_actifs|default:0 }}</div>
+      <div class="text-xs text-slate-500 mt-1">Comptes autorisés</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Documents archivés</span>
+        <span class="material-symbols-outlined text-[18px] text-[#0051d5]">description</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-2">{{ total_docs|default:0 }}</div>
+      <div class="text-xs text-slate-500 mt-1">Enregistrements en base</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Opérations tracées</span>
+        <span class="material-symbols-outlined text-[18px] text-slate-500">history</span>
+      </div>
+      <div class="text-2xl font-bold text-[#001229] font-mono mt-2">{{ total_operations|default:0 }}</div>
+      <div class="text-xs text-slate-500 mt-1">Événements du journal</div>
+    </div>
+  </div>
+
+  {% include 'partials/tdb_histogramme.html' %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <div class="lg:col-span-6 bg-white border border-slate-200 rounded-lg flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px] text-[#0051d5]">person_add</span>
+          <span>Nouvelles demandes de compte</span>
+        </h2>
+        <a href="{% url 'admin_demandes_inscription' %}?statut=en_attente" class="text-xs font-semibold text-[#0051d5] hover:underline">Tout voir &rarr;</a>
+      </div>
+
+      <div class="divide-y divide-slate-200 flex-1">
+        {% if demandes_en_attente %}
+          {% for u in demandes_en_attente %}
+            <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#001229] truncate">{{ u.nom_complet }}</div>
+                <div class="text-[11px] text-slate-600 truncate">{{ u.email }} · {{ u.service }}</div>
+                <div class="text-[11px] text-slate-400 font-mono">{{ u.date_inscription|date:"d/m/Y H:i" }}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="ouvrirConfirmationUtilisateur('accepter', {{ u.id }}, '{{ u.nom_complet|escapejs }}', '{{ u.email|escapejs }}', '{% url 'admin_tableau_de_bord' %}')" class="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                  <span>Accepter</span>
+                </button>
+                <button type="button" onclick="ouvrirConfirmationUtilisateur('rejeter', {{ u.id }}, '{{ u.nom_complet|escapejs }}', '{{ u.email|escapejs }}', '{% url 'admin_tableau_de_bord' %}')" class="px-3 py-1 bg-white border border-red-300 text-red-600 hover:bg-red-50 rounded text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[14px]">close</span>
+                  <span>Rejeter</span>
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="py-10 text-center text-xs text-slate-500">Aucune demande en attente.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 bg-white border border-slate-200 rounded-lg flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-[#001229] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px] text-[#0051d5]">history</span>
+          <span>Dernières opérations</span>
+        </h2>
+        <a href="{% url 'admin_historique_operations' %}" class="text-xs font-semibold text-[#0051d5] hover:underline">Voir l'historique &rarr;</a>
+      </div>
+
+      <div class="divide-y divide-slate-200 flex-1">
+        {% if dernieres_operations %}
+          {% for op in dernieres_operations %}
+            <div class="px-5 py-3 flex items-start justify-between gap-3 hover:bg-slate-50">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#001229]">{{ op.action }} · <span class="font-normal text-slate-600">{{ op.utilisateur }}</span></div>
+                <div class="text-xs text-slate-500 mt-0.5 truncate">{{ op.details }}</div>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 whitespace-nowrap">{{ op.date_heure|date:"d/m/Y H:i" }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="py-10 text-center text-xs text-slate-500">Aucune opération enregistrée.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include 'admin_fce/modal_confirmation_utilisateur.html' %}
+{% endblock %}

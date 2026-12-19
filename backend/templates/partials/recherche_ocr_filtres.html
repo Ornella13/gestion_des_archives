@@ -1,0 +1,71 @@
+<form method="get" action="{% url 'recherche_ocr' %}" id="ocr-form" class="bg-white border border-[#c4c6ce] rounded-xl shadow-xs p-5 flex flex-col gap-4">
+  <div class="relative">
+    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777e] text-[20px]">search</span>
+    <input
+      type="text"
+      name="q"
+      id="ocr-search-input"
+      value="{{ query }}"
+      autocomplete="off"
+      placeholder="Recherche automatique : tapez un mot, un nom, une référence, une décision..."
+      class="w-full h-11 pl-11 pr-12 bg-[#f8f9ff] hover:bg-white focus:bg-white text-[#001229] text-[14px] font-medium rounded-lg border border-[#c4c6ce] focus:border-[#0051d5] focus:ring-2 focus:ring-[#0051d5]/15 focus:outline-none transition-all placeholder:text-slate-400"
+      autofocus
+    />
+    <button type="button" id="ocr-clear-btn" title="Effacer la recherche" class="{% if not query %}hidden {% endif %}absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 flex items-center justify-center p-1 rounded-full hover:bg-slate-100 cursor-pointer">
+      <span class="material-symbols-outlined text-[16px]">close</span>
+    </button>
+  </div>
+
+  <div id="ocr-filters-row" class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+    <div class="flex items-center gap-4 flex-wrap">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[14px] text-[#74777e]">folder</span>
+        <label for="ocr-cat-select" class="text-[#74777e] font-medium text-[11px]">Série :</label>
+        <select name="cat" id="ocr-cat-select" class="!py-1.5 !pl-3 !pr-9 min-w-[175px] bg-slate-100 hover:bg-slate-200 text-[#001229] rounded-md border border-slate-300 text-xs font-semibold leading-5 focus:ring-1 focus:ring-[#0051d5] focus:border-[#0051d5] cursor-pointer">
+          <option value="" {% if not category %}selected{% endif %}>Toutes les séries</option>
+          <option value="01" {% if category == '01' %}selected{% endif %}>01 • Décisions</option>
+          <option value="02" {% if category == '02' %}selected{% endif %}>02 • Notes de service</option>
+          <option value="03" {% if category == '03' %}selected{% endif %}>03 • Chrono interne</option>
+          <option value="04" {% if category == '04' %}selected{% endif %}>04 • Chrono externe</option>
+          <option value="05" {% if category == '05' %}selected{% endif %}>05 • Procès-verbaux</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="material-symbols-outlined text-[14px] text-[#74777e]">date_range</span>
+        <label for="ocr-date-debut" class="text-[#74777e] font-medium text-[11px]">Du :</label>
+        <input type="date" name="date_debut" id="ocr-date-debut" value="{{ date_debut|default:'' }}" class="!py-1.5 !px-2.5 bg-slate-100 hover:bg-slate-200 text-[#001229] rounded-md border border-slate-300 text-xs font-semibold leading-5 focus:ring-1 focus:ring-[#0051d5] focus:border-[#0051d5] cursor-pointer" />
+        <label for="ocr-date-fin" class="text-[#74777e] font-medium text-[11px]">Au :</label>
+        <input type="date" name="date_fin" id="ocr-date-fin" value="{{ date_fin|default:'' }}" class="!py-1.5 !px-2.5 bg-slate-100 hover:bg-slate-200 text-[#001229] rounded-md border border-slate-300 text-xs font-semibold leading-5 focus:ring-1 focus:ring-[#0051d5] focus:border-[#0051d5] cursor-pointer" />
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[14px] text-[#74777e]">calendar_today</span>
+        <label for="ocr-year-select" class="text-[#74777e] font-medium text-[11px]">Année :</label>
+        <select name="year" id="ocr-year-select" class="!py-1.5 !pl-3 !pr-9 min-w-[96px] bg-slate-100 hover:bg-slate-200 text-[#001229] rounded-md border border-slate-300 text-xs font-semibold leading-5 focus:ring-1 focus:ring-[#0051d5] focus:border-[#0051d5] cursor-pointer">
+          <option value="" {% if not year %}selected{% endif %}>Toutes</option>
+          {% for an in annees_disponibles %}
+            <option value="{{ an }}" {% if year == an %}selected{% endif %}>{{ an }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 flex-wrap">
+      <label class="flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-medium text-[#44474d]">
+        <input type="checkbox" name="target" id="ocr-target-checkbox" value="ocr_only" {% if target == 'ocr_only' %}checked{% endif %} class="w-3.5 h-3.5 rounded text-[#0051d5] focus:ring-0 border-slate-300" />
+        <span class="material-symbols-outlined text-[14px] text-[#0051d5]">document_scanner</span>
+        <span>Chercher uniquement dans le scan</span>
+      </label>
+
+      <span id="ocr-reset-wrap">
+        {% if category or date_debut or date_fin or year or target == 'ocr_only' %}
+          <a href="{% url 'recherche_ocr' %}?q={{ query }}" data-ocr-reset="1" class="text-[11px] text-[#0051d5] hover:underline font-medium inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">filter_alt_off</span>
+            <span>Effacer filtres</span>
+          </a>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</form>
