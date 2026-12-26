@@ -4,6 +4,10 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 
 from ..models import ProfilUtilisateur
+from ..notifications import (
+    notifier_utilisateur_compte_accepte,
+    notifier_utilisateur_compte_rejete,
+)
 from .utils import (
     _supprimer_sessions_utilisateur,
     admin_requis,
@@ -44,6 +48,7 @@ def admin_accepter_utilisateur(request, user_id):
     cible.save(update_fields=['is_active'])
     _maj_profil(request, cible, 'approuve')
     enregistrer_trace_operation(request, None, "Validation compte", f"Compte accepté pour {cible.get_full_name() or cible.email}")
+    notifier_utilisateur_compte_accepte(request, cible)
     messages.success(request, f"Le compte de {cible.get_full_name() or cible.email} a été accepté.")
     return _rediriger_admin(request, 'admin_demandes_inscription')
 

@@ -167,3 +167,22 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'connexion'
 LOGIN_REDIRECT_URL = 'tableau_de_bord'
 LOGOUT_REDIRECT_URL = 'connexion'
+
+
+# Notifications email Brevo HTTP API 
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
+EMAIL_EXPEDITEUR = os.environ.get('EMAIL_EXPEDITEUR', '').strip()
+EMAIL_NOM_EXPEDITEUR = os.environ.get('EMAIL_NOM_EXPEDITEUR', 'GARE FCE — Archives').strip()
+_raw_admin_emails = os.environ.get('EMAIL_ADMIN_NOTIFICATION', '')
+EMAIL_ADMIN_NOTIFICATION = [e.strip() for e in _raw_admin_emails.split(',') if e.strip()]
+
+_render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+SITE_URL = os.environ.get('SITE_URL', '').strip() or (f"https://{_render_host}" if _render_host else '')
+
+
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').strip().lower() in ('1', 'true', 'yes', 'oui')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').strip()
+DEFAULT_FROM_EMAIL = EMAIL_EXPEDITEUR or EMAIL_HOST_USER or 'noreply@fce.mg'

@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..models import Historique, ProfilUtilisateur
+from ..notifications import notifier_admins_nouvelle_inscription
 from .utils import (
     assurer_comptes_par_defaut,
     assurer_table_profil_utilisateur,
@@ -115,6 +116,7 @@ def inscription_vue(request):
                 statut="succes",
                 date_heure=timezone.now(),
             )
+            notifier_admins_nouvelle_inscription(request, user, service)
             return render(request, 'connexion.html', {
                 'succes_inscription': f"Votre demande pour {email} a été envoyée. Elle doit être validée par l'administrateur.",
                 'email_saisi': email,
